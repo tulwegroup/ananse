@@ -14,19 +14,367 @@ datasource db {
 }
 
 model User {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  name      String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String?
+  role         String    @default("OPERATOR")
+  organization String?
+  isActive     Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  
+  // Relations
+  decisions    Decision[]
+  reviews      Review[]
+  alerts       Alert[]
+  
+  @@map("users")
 }
 
-model Post {
+model Role {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  permissions String   // JSON string of permissions
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@map("roles")
+}
+
+model Shipment {
+  id                    String    @id @default(cuid())
+  shipmentId            String    @unique
+  unipassDeclarationId  String?
+  blAwb                 String
+  portOfLoading         String
+  portOfDischarge       String
+  eta                   DateTime
+  ananseRiskScore       Float?
+  verdict               Verdict?
+  status                ShipmentStatus @default(PROCESSING)
+  meta                  Json?     // Additional metadata
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  
+  // Relations
+  consigneeId           String?
+  consignee             Consignee? @relation(fields: [consigneeId], references: [id])
+  forwarderId           String?
+  forwarder             Forwarder? @relation(fields: [forwarderId], references: [id])
+  vesselId              String?
+  vessel                Vessel? @relation(fields: [vesselId], references: [id])
+  
+  hsCodes               HsCode[]
+  paymentConfirmations  PaymentConfirmation[]
+  images                 ShipmentImage[]
+  iotDevices            IotDevice[]
+  events                Event[]
+  decisions             Decision[]
+  riskAssessments       RiskAssessment[]
+  evidenceBundles       EvidenceBundle[]
+  
+  @@map("shipments")
+}
+
+model Consignee {
+  id          String   @id @default(cuid())
+  name        String
+  address     String?
+  country     String
+  trustScore  Float    @default(0)
+  isAEO       Boolean  @default(false) // Authorized Economic Operator
+  meta        Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // Relations
+  shipments   Shipment[]
+  
+  @@map("consignees")
+}
+
+model Forwarder {
+  id          String   @id @default(cuid())
+  name        String
+  address     String?
+  country     String
+  trustScore  Float    @default(0)
+  meta        Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // Relations
+  shipments   Shipment[]
+  
+  @@map("forwarders")
+}
+
+model Vessel {
   id        String   @id @default(cuid())
-  title     String
-  content   String?
-  published Boolean  @default(false)
-  authorId  String
+  imo       String   @unique
+  mmsi      String?
+  name      String?
+  flag      String?
+  meta      Json?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  
+  // Relations
+  shipments Shipment[]
+  
+  @@map("vessels")
+}
+
+model HsCode {
+  id                String   @id @default(cuid())
+  code              String
+  description       String?
+  declaredQuantity  Float?
+  declaredValue     Float?
+  unit              String?
+  meta              Json?
+  shipmentId        String
+  shipment          Shipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  
+  @@map("hs_codes")
+}
+
+model PaymentConfirmation {
+  id          String   @id @default(cuid())
+  bankRef     String
+  amount      Float
+  currency    String   @default("USD")
+  date        DateTime
+  status      String   @default("PENDING")
+  meta        Json?
+  shipmentId  String
+  shipment    Shipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@map("payment_confirmations")
+}
+
+model ShipmentImage {
+  id          String   @id @default(cuid())
+  type        String   // xray, container, document, etc.
+  url         String
+  hash        String?
+  analysis    Json?    // AI analysis results
+  meta        Json?
+  shipmentId  String
+  shipment    Shipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@map("shipment_images")
+}
+
+model IotDevice {
+  id          String   @id @default(cuid())
+  deviceId    String
+  type        String   // seal, sensor, tracker
+  lastSeen    DateTime?
+  tamper      Boolean  @default(false)
+  data        Json?    // Sensor data
+  meta        Json?
+  shipmentId  String
+  shipment    Shipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@map("iot_devices")
+}
+
+model Event {
+  id        String   @id @default(cuid())
+  source    String   // ICUMS, AIS, SCANNER, etc.
+  type      String   // declaration, arrival, departure, etc.
+  payload   Json     // Full event payload
+  timestamp DateTime @default(now())
+  meta      Json?
+  shipmentId String
+  shipment   Shipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  
+  @@map("events")
+}
+
+model RiskAssessment {
+  id               String   @id @default(cuid())
+  shipmentId       String
+  ananseRiskScore  Float
+  verdict          Verdict
+  primaryReasons   Json     // Array of primary reasons
+  moduleResults    Json     // Detailed module results
+  evidenceId       String
+  recommendation   String
+  escalation       String?
+  assessedAt       DateTime @default(now())
+  
+  // Relations
+  shipment         Shipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  
+  @@map("risk_assessments")
+}
+
+model Decision {
+  id            String      @id @default(cuid())
+  shipmentId    String
+  type          DecisionType @default(AUTOMATIC)
+  verdict       Verdict
+  reason        String?
+  justification String?
+  evidenceId    String?
+  reviewerId    String?
+  reviewer      User?       @relation(fields: [reviewerId], references: [id])
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  
+  // Relations
+  shipment      Shipment    @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  
+  @@map("decisions")
+}
+
+model EvidenceBundle {
+  id           String   @id @default(cuid())
+  shipmentId   String
+  moduleResults Json    // All module results
+  rawData      Json     // Raw input data
+  hash         String   // Cryptographic hash
+  storageUrl   String?  // WORM storage location
+  createdAt    DateTime @default(now())
+  
+  // Relations
+  shipment     Shipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  
+  @@map("evidence_bundles")
+}
+
+model Review {
+  id            String      @id @default(cuid())
+  shipmentId    String
+  requestType   RequestType
+  requestorId   String
+  requestorName String
+  requestorRole String
+  organization  String
+  reason        String
+  justification String
+  urgency       Urgency    @default(MEDIUM)
+  status        ReviewStatus @default(PENDING)
+  reviewNotes   String?
+  reviewedBy    String?
+  reviewedAt    DateTime?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  
+  // Relations
+  reviewerId    String?
+  reviewer      User?       @relation(fields: [reviewerId], references: [id])
+  
+  @@map("reviews")
+}
+
+model Alert {
+  id          String     @id @default(cuid())
+  shipmentId  String?
+  type        AlertType
+  title       String
+  message     String
+  severity    Severity   @default(MEDIUM)
+  status      AlertStatus @default(ACTIVE)
+  recipientId String?
+  recipient   User?      @relation(fields: [recipientId], references: [id])
+  metadata    Json?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  
+  @@map("alerts")
+}
+
+model SystemConfig {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  value       Json
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@map("system_config")
+}
+
+// Enums
+enum ShipmentStatus {
+  PROCESSING
+  ASSESSED
+  RELEASED
+  INSPECTED
+  BLOCKED
+  FROZEN
+  COMPLETED
+}
+
+enum Verdict {
+  RELEASE
+  INSPECT
+  BLOCKED
+  FROZEN
+}
+
+enum DecisionType {
+  AUTOMATIC
+  MANUAL_OVERRIDE
+  COMMISSIONER_OVERRIDE
+  APPEAL_APPROVED
+  APPEAL_REJECTED
+}
+
+enum RequestType {
+  OVERRIDE
+  APPEAL
+  REVIEW
+}
+
+enum Urgency {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  ESCALATED
+}
+
+enum AlertType {
+  SYSTEM
+  RISK_HIGH
+  RISK_CRITICAL
+  SANCTIONS_HIT
+  DOCUMENT_FORGERY
+  COLLUSION_DETECTED
+  INSIDER_THREAT
+  DECISION_REQUIRED
+  ESCALATION
+}
+
+enum Severity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum AlertStatus {
+  ACTIVE
+  ACKNOWLEDGED
+  RESOLVED
+  DISMISSED
 }
