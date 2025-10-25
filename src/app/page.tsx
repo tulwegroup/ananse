@@ -20,15 +20,17 @@ import {
   Ship,
   DollarSign,
   BarChart3,
-  Bell,
   Search,
-  Filter
+  Filter,
+  Activity
 } from 'lucide-react'
 import { RiskScoreVisualization } from '@/components/risk-score-visualization'
 import { EvidenceManagement } from '@/components/evidence-management'
 import { DecisionManagement } from '@/components/decision-management'
 import { NotificationSystem } from '@/components/notification-system'
 import { AnalyticsDashboard } from '@/components/analytics-dashboard'
+import { AnimatedNotifications } from '@/components/animated-notifications'
+import { AgentActivityMonitor } from '@/components/agent-activity-monitor'
 
 interface Shipment {
   id: string
@@ -215,7 +217,7 @@ export default function Home() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
+      <div className="flex items-center justify-center min-h-full">
         <div className="text-center">
           <Shield className="h-12 w-12 mx-auto mb-4 animate-pulse" />
           <p className="text-lg font-medium">Loading Project Ananse...</p>
@@ -225,98 +227,184 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="border-b bg-card">
-        <div className="container mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
-              <Shield className="h-8 w-8 text-primary" />
-              <div>
-                <h1 className="text-2xl font-bold">Project Ananse</h1>
-                <p className="text-sm text-muted-foreground">Heavy-Lifter Agent - Risk Detection System</p>
-              </div>
-            </div>
-            <div className="flex items-center space-x-4">
-              <NotificationSystem userId="user_123" userRole="commissioner" />
-              <Button variant="outline" size="sm">
-                <Search className="h-4 w-4 mr-2" />
-                Search
-              </Button>
-              <Button variant="outline" size="sm">
-                <Filter className="h-4 w-4 mr-2" />
-                Filter
-              </Button>
-            </div>
+    <div className="flex-1 flex flex-col overflow-hidden">
+      {/* Top Bar with Notifications */}
+      <header className="border-b bg-card px-6 py-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center space-x-4">
+            <h1 className="text-xl font-semibold">Dashboard</h1>
+            <Badge variant="outline" className="flex items-center space-x-1">
+              <Activity className="h-3 w-3" />
+              <span>Live</span>
+            </Badge>
+          </div>
+          <div className="flex items-center space-x-4">
+            <AnimatedNotifications className="w-96" />
+            <Button variant="outline" size="sm">
+              <Search className="h-4 w-4 mr-2" />
+              Search
+            </Button>
+            <Button variant="outline" size="sm">
+              <Filter className="h-4 w-4 mr-2" />
+              Filter
+            </Button>
           </div>
         </div>
       </header>
 
-      <main className="container mx-auto px-4 py-6">
-        {/* System Overview */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total Processed</CardTitle>
-              <BarChart3 className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{stats.totalProcessed.toLocaleString()}</div>
-              <p className="text-xs text-muted-foreground">Last 24 hours</p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Blocked Today</CardTitle>
-              <XCircle className="h-4 w-4 text-destructive" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-destructive">{stats.blockedToday}</div>
-              <p className="text-xs text-muted-foreground">High risk shipments</p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Inspection Rate</CardTitle>
-              <Eye className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{stats.inspectedToday}</div>
-              <p className="text-xs text-muted-foreground">Secondary inspections</p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Revenue Protected</CardTitle>
-              <DollarSign className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">${(stats.revenueProtected / 1000000).toFixed(1)}M</div>
-              <p className="text-xs text-muted-foreground">Estimated value</p>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Main Content */}
-        <Tabs defaultValue="shipments" className="space-y-4">
-          <TabsList>
-            <TabsTrigger value="shipments">Active Shipments</TabsTrigger>
+      {/* Main Content */}
+      <main className="flex-1 overflow-auto p-6">
+        <Tabs defaultValue="overview" className="space-y-6">
+          <TabsList className="grid w-full grid-cols-5">
+            <TabsTrigger value="overview">Overview</TabsTrigger>
+            <TabsTrigger value="shipments">Shipments</TabsTrigger>
+            <TabsTrigger value="agents">Agents</TabsTrigger>
             <TabsTrigger value="analytics">Analytics</TabsTrigger>
-            <TabsTrigger value="evidence">Evidence & Audit</TabsTrigger>
-            <TabsTrigger value="decisions">Decision Management</TabsTrigger>
+            <TabsTrigger value="evidence">Evidence</TabsTrigger>
           </TabsList>
 
-          <TabsContent value="shipments" className="space-y-4">
+          <TabsContent value="overview" className="space-y-6">
+            {/* System Overview */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Total Processed</CardTitle>
+                  <BarChart3 className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{stats.totalProcessed.toLocaleString()}</div>
+                  <p className="text-xs text-muted-foreground">Last 24 hours</p>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Blocked Today</CardTitle>
+                  <XCircle className="h-4 w-4 text-destructive" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold text-destructive">{stats.blockedToday}</div>
+                  <p className="text-xs text-muted-foreground">High risk shipments</p>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Inspection Rate</CardTitle>
+                  <Eye className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{stats.inspectedToday}</div>
+                  <p className="text-xs text-muted-foreground">Secondary inspections</p>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Revenue Protected</CardTitle>
+                  <DollarSign className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">${(stats.revenueProtected / 1000000).toFixed(1)}M</div>
+                  <p className="text-xs text-muted-foreground">Estimated value</p>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Quick Actions */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              {/* Shipments List */}
               <div className="lg:col-span-2">
                 <Card>
                   <CardHeader>
-                    <CardTitle>Recent Shipments</CardTitle>
-                    <CardDescription>Real-time risk assessment results</CardDescription>
+                    <CardTitle>Recent High-Risk Shipments</CardTitle>
+                    <CardDescription>Shipments requiring immediate attention</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-4">
+                      {shipments.filter(s => s.riskScore > 40).map((shipment) => (
+                        <div
+                          key={shipment.id}
+                          className="flex items-center justify-between p-4 border rounded-lg hover:bg-muted/50 cursor-pointer transition-colors"
+                          onClick={() => setSelectedShipment(shipment)}
+                        >
+                          <div className="flex items-center space-x-4">
+                            <div className="flex flex-col">
+                              <span className="font-medium">{shipment.shipmentId}</span>
+                              <span className="text-sm text-muted-foreground">{shipment.consignee.name}</span>
+                            </div>
+                          </div>
+                          <div className="flex items-center space-x-4">
+                            <div className="text-right">
+                              <div className={`text-lg font-bold ${getRiskScoreColor(shipment.riskScore)}`}>
+                                {shipment.riskScore.toFixed(1)}
+                              </div>
+                              <div className="text-xs text-muted-foreground">Risk Score</div>
+                            </div>
+                            <Badge variant={getVerdictColor(shipment.verdict)} className="flex items-center space-x-1">
+                              {getVerdictIcon(shipment.verdict)}
+                              <span>{shipment.verdict}</span>
+                            </Badge>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+
+              <div className="lg:col-span-1">
+                {selectedShipment ? (
+                  <RiskScoreVisualization 
+                    overallScore={selectedShipment.riskScore}
+                    verdict={selectedShipment.verdict}
+                    modules={[
+                      {
+                        name: 'ValuationAgent',
+                        score: selectedShipment.riskScore * 0.3,
+                        weight: 25,
+                        contribution: selectedShipment.riskScore * 0.075,
+                        status: selectedShipment.riskScore > 50 ? 'warning' : 'normal',
+                        details: 'Market price comparison analysis'
+                      },
+                      {
+                        name: 'DocumentAgent',
+                        score: selectedShipment.riskScore * 0.2,
+                        weight: 20,
+                        contribution: selectedShipment.riskScore * 0.04,
+                        status: selectedShipment.riskScore > 60 ? 'warning' : 'normal',
+                        details: 'Document authenticity verification'
+                      },
+                      {
+                        name: 'GraphAgent',
+                        score: selectedShipment.riskScore * 0.15,
+                        weight: 15,
+                        contribution: selectedShipment.riskScore * 0.0225,
+                        status: selectedShipment.riskScore > 70 ? 'critical' : 'normal',
+                        details: 'Network graph analysis'
+                      }
+                    ]}
+                  />
+                ) : (
+                  <Card>
+                    <CardContent className="flex items-center justify-center h-64">
+                      <div className="text-center text-muted-foreground">
+                        <Eye className="h-12 w-12 mx-auto mb-4" />
+                        <p>Select a shipment to view details</p>
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
+              </div>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="shipments" className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div className="lg:col-span-2">
+                <Card>
+                  <CardHeader>
+                    <CardTitle>All Shipments</CardTitle>
+                    <CardDescription>Complete list of processed shipments</CardDescription>
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-4">
@@ -355,7 +443,6 @@ export default function Home() {
                 </Card>
               </div>
 
-              {/* Shipment Details */}
               <div className="lg:col-span-1">
                 {selectedShipment ? (
                   <div className="space-y-4">
@@ -467,6 +554,10 @@ export default function Home() {
             </div>
           </TabsContent>
 
+          <TabsContent value="agents">
+            <AgentActivityMonitor />
+          </TabsContent>
+
           <TabsContent value="analytics">
             <AnalyticsDashboard />
           </TabsContent>
@@ -476,10 +567,6 @@ export default function Home() {
               shipmentId={selectedShipment?.shipmentId || ''} 
               evidenceId={`evidence_${Date.now()}`}
             />
-          </TabsContent>
-
-          <TabsContent value="decisions">
-            <DecisionManagement userRole="commissioner" />
           </TabsContent>
         </Tabs>
       </main>
