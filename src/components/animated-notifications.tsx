@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 import { 
   Bell, 
   X, 
@@ -40,15 +41,15 @@ export function AnimatedNotifications({ className }: AnimatedNotificationsProps)
   const [visibleNotifications, setVisibleNotifications] = useState<AnimatedNotification[]>([])
   const scrollRef = useRef<HTMLDivElement>(null)
 
-  // Mock notification data
-  const mockNotifications: AnimatedNotification[] = [
+  // Mock notification data with consistent timestamps
+  const getMockNotifications = (): AnimatedNotification[] => [
     {
       id: '1',
       type: 'AGENT_ACTIVITY',
       title: 'ValuationAgent Processing',
       message: 'Analyzing shipment SHP-2025-001 for price discrepancies',
       severity: 'LOW',
-      timestamp: new Date().toISOString(),
+      timestamp: '2025-06-20T10:30:00.000Z',
       agentName: 'ValuationAgent',
       action: 'processing'
     },
@@ -58,7 +59,7 @@ export function AnimatedNotifications({ className }: AnimatedNotificationsProps)
       title: 'Critical Risk Detected',
       message: 'Shipment SHP-2025-004 flagged for sanctions review',
       severity: 'CRITICAL',
-      timestamp: new Date().toISOString()
+      timestamp: '2025-06-20T10:25:00.000Z'
     },
     {
       id: '3',
@@ -66,7 +67,7 @@ export function AnimatedNotifications({ className }: AnimatedNotificationsProps)
       title: 'DocumentAgent Complete',
       message: 'Document verification completed for SHP-2025-002',
       severity: 'LOW',
-      timestamp: new Date().toISOString(),
+      timestamp: '2025-06-20T10:20:00.000Z',
       agentName: 'DocumentAgent',
       action: 'completed'
     },
@@ -76,7 +77,7 @@ export function AnimatedNotifications({ className }: AnimatedNotificationsProps)
       title: 'Collusion Pattern Alert',
       message: 'Suspicious triadic pattern detected in network',
       severity: 'HIGH',
-      timestamp: new Date().toISOString()
+      timestamp: '2025-06-20T10:15:00.000Z'
     },
     {
       id: '5',
@@ -84,26 +85,32 @@ export function AnimatedNotifications({ className }: AnimatedNotificationsProps)
       title: 'GraphAgent Running',
       message: 'Analyzing network relationships for shipment SHP-2025-003',
       severity: 'LOW',
-      timestamp: new Date().toISOString(),
+      timestamp: '2025-06-20T10:10:00.000Z',
       agentName: 'GraphAgent',
       action: 'running'
     }
   ]
 
   useEffect(() => {
+    const mockNotifications = getMockNotifications()
     setNotifications(mockNotifications)
     setVisibleNotifications(mockNotifications.slice(0, 3))
 
     // Simulate real-time notifications
     const interval = setInterval(() => {
+      const agentTypes = ['ValuationAgent', 'DocumentAgent', 'GraphAgent', 'ImageAgent']
+      const shipmentNumbers = ['001', '002', '003', '004', '005']
+      const currentIndex = Math.floor(Date.now() / 4000) % agentTypes.length
+      const shipmentIndex = Math.floor(Date.now() / 4000) % shipmentNumbers.length
+      
       const newNotification: AnimatedNotification = {
         id: Date.now().toString(),
         type: 'AGENT_ACTIVITY',
-        title: `${['ValuationAgent', 'DocumentAgent', 'GraphAgent', 'ImageAgent'][Math.floor(Math.random() * 4)]} Activity`,
-        message: `Processing shipment SHP-2025-${Math.floor(Math.random() * 1000)}`,
+        title: `${agentTypes[currentIndex]} Activity`,
+        message: `Processing shipment SHP-2025-${shipmentNumbers[shipmentIndex]}`,
         severity: 'LOW',
-        timestamp: new Date().toISOString(),
-        agentName: 'ValuationAgent',
+        timestamp: '2025-06-20T10:30:00.000Z',
+        agentName: agentTypes[currentIndex],
         action: 'processing'
       }
       

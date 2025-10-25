@@ -45,8 +45,8 @@ export function AgentActivityMonitor({ className }: AgentActivityMonitorProps) {
   const [isAutoRefresh, setIsAutoRefresh] = useState(true)
   const [selectedAgent, setSelectedAgent] = useState<string | null>(null)
 
-  // Mock agent data
-  const mockAgents: AgentActivity[] = [
+  // Mock agent data with consistent timestamps
+  const getMockAgents = (): AgentActivity[] => [
     {
       id: '1',
       name: 'ValuationAgent',
@@ -57,7 +57,7 @@ export function AgentActivityMonitor({ className }: AgentActivityMonitorProps) {
       successRate: 94.2,
       avgResponseTime: 125,
       tasksProcessed: 1247,
-      lastActivity: new Date().toISOString(),
+      lastActivity: '2025-06-20T10:30:00.000Z',
       health: 95,
       memoryUsage: 67,
       cpuUsage: 42
@@ -72,7 +72,7 @@ export function AgentActivityMonitor({ className }: AgentActivityMonitorProps) {
       successRate: 91.8,
       avgResponseTime: 210,
       tasksProcessed: 1198,
-      lastActivity: new Date().toISOString(),
+      lastActivity: '2025-06-20T10:29:00.000Z',
       health: 88,
       memoryUsage: 73,
       cpuUsage: 58
@@ -87,7 +87,7 @@ export function AgentActivityMonitor({ className }: AgentActivityMonitorProps) {
       successRate: 88.5,
       avgResponseTime: 180,
       tasksProcessed: 892,
-      lastActivity: new Date().toISOString(),
+      lastActivity: '2025-06-20T10:28:00.000Z',
       health: 92,
       memoryUsage: 61,
       cpuUsage: 71
@@ -100,7 +100,7 @@ export function AgentActivityMonitor({ className }: AgentActivityMonitorProps) {
       successRate: 86.9,
       avgResponseTime: 350,
       tasksProcessed: 654,
-      lastActivity: new Date(Date.now() - 120000).toISOString(),
+      lastActivity: '2025-06-20T10:26:00.000Z',
       health: 85,
       memoryUsage: 45,
       cpuUsage: 12
@@ -115,7 +115,7 @@ export function AgentActivityMonitor({ className }: AgentActivityMonitorProps) {
       successRate: 92.1,
       avgResponseTime: 95,
       tasksProcessed: 1247,
-      lastActivity: new Date().toISOString(),
+      lastActivity: '2025-06-20T10:27:00.000Z',
       health: 97,
       memoryUsage: 52,
       cpuUsage: 38
@@ -130,7 +130,7 @@ export function AgentActivityMonitor({ className }: AgentActivityMonitorProps) {
       successRate: 89.7,
       avgResponseTime: 145,
       tasksProcessed: 1123,
-      lastActivity: new Date().toISOString(),
+      lastActivity: '2025-06-20T10:25:00.000Z',
       health: 90,
       memoryUsage: 58,
       cpuUsage: 65
@@ -143,7 +143,7 @@ export function AgentActivityMonitor({ className }: AgentActivityMonitorProps) {
       successRate: 93.1,
       avgResponseTime: 110,
       tasksProcessed: 987,
-      lastActivity: new Date().toISOString(),
+      lastActivity: '2025-06-20T10:24:00.000Z',
       health: 94,
       memoryUsage: 49,
       cpuUsage: 29
@@ -156,7 +156,7 @@ export function AgentActivityMonitor({ className }: AgentActivityMonitorProps) {
       successRate: 99.8,
       avgResponseTime: 45,
       tasksProcessed: 2341,
-      lastActivity: new Date(Date.now() - 300000).toISOString(),
+      lastActivity: '2025-06-20T10:20:00.000Z',
       health: 75,
       memoryUsage: 31,
       cpuUsage: 8
@@ -164,19 +164,20 @@ export function AgentActivityMonitor({ className }: AgentActivityMonitorProps) {
   ]
 
   useEffect(() => {
+    const mockAgents = getMockAgents()
     setAgents(mockAgents)
 
     if (isAutoRefresh) {
       const interval = setInterval(() => {
         setAgents(prevAgents => 
-          prevAgents.map(agent => ({
+          prevAgents.map((agent, index) => ({
             ...agent,
             processingTime: agent.status === 'PROCESSING' ? 
               Math.max(0, (agent.processingTime || 0) - 1) : undefined,
-            health: Math.max(0, Math.min(100, agent.health + (Math.random() - 0.5) * 5)),
-            memoryUsage: Math.max(0, Math.min(100, agent.memoryUsage + (Math.random() - 0.5) * 10)),
-            cpuUsage: Math.max(0, Math.min(100, agent.cpuUsage + (Math.random() - 0.5) * 15)),
-            lastActivity: agent.status !== 'IDLE' ? new Date().toISOString() : agent.lastActivity
+            health: Math.max(0, Math.min(100, agent.health + (index % 2 === 0 ? 1 : -1) * 2)),
+            memoryUsage: Math.max(0, Math.min(100, agent.memoryUsage + (index % 3 === 0 ? 5 : -3))),
+            cpuUsage: Math.max(0, Math.min(100, agent.cpuUsage + (index % 2 === 0 ? 8 : -5))),
+            lastActivity: agent.status !== 'IDLE' ? '2025-06-20T10:30:00.000Z' : agent.lastActivity
           }))
         )
       }, 1000)

@@ -502,7 +502,7 @@ export default function Home() {
                         <div>
                           <label className="text-sm font-medium">ETA</label>
                           <p className="text-sm text-muted-foreground">
-                            {new Date(selectedShipment.eta).toLocaleString()}
+                            {selectedShipment.eta ? new Date(selectedShipment.eta).toLocaleString() : 'N/A'}
                           </p>
                         </div>
                         <div>
@@ -565,7 +565,7 @@ export default function Home() {
           <TabsContent value="evidence">
             <EvidenceManagement 
               shipmentId={selectedShipment?.shipmentId || ''} 
-              evidenceId={`evidence_${Date.now()}`}
+              evidenceId={`evidence_${selectedShipment?.id || 'default'}`}
             />
           </TabsContent>
         </Tabs>
