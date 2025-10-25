@@ -1,10 +1,14 @@
-# 🚀 Welcome to Z.ai Code Scaffold
+# 🛃 Project Ananse - Heavy-Lifter Agent
 
-A modern, production-ready web application scaffold powered by cutting-edge technologies, designed to accelerate your development with [Z.ai](https://chat.z.ai)'s AI-powered coding assistance.
+A comprehensive AI-powered risk detection system for customs and border protection, built with cutting-edge web technologies and designed for real-time monitoring and intelligent decision-making.
+
+## 🎯 Project Overview
+
+Project Ananse is an advanced heavy-lifter agent system that leverages multiple AI detection modules to analyze shipment data, identify risks, and provide actionable insights for customs and border protection operations.
 
 ## ✨ Technology Stack
 
-This scaffold provides a robust foundation built with:
+This application is built with a robust, modern technology stack:
 
 ### 🎯 Core Framework
 - **⚡ Next.js 15** - The React framework for production with App Router
@@ -17,42 +21,57 @@ This scaffold provides a robust foundation built with:
 - **🌈 Framer Motion** - Production-ready motion library for React
 - **🎨 Next Themes** - Perfect dark mode in 2 lines of code
 
-### 📋 Forms & Validation
-- **🎣 React Hook Form** - Performant forms with easy validation
-- **✅ Zod** - TypeScript-first schema validation
-
-### 🔄 State Management & Data Fetching
-- **🐻 Zustand** - Simple, scalable state management
-- **🔄 TanStack Query** - Powerful data synchronization for React
-- **🌐 Axios** - Promise-based HTTP client
+### 🔄 Real-time Features
+- **🔌 Socket.IO** - Real-time bidirectional communication
+- **📊 Real-time Monitoring** - Live agent activity tracking
+- **🔔 Animated Notifications** - Dynamic alert system
 
 ### 🗄️ Database & Backend
 - **🗄️ Prisma** - Next-generation Node.js and TypeScript ORM
 - **🔐 NextAuth.js** - Complete open-source authentication solution
+- **🤖 Z.ai Web Dev SDK** - AI integration for intelligent processing
 
-### 🎨 Advanced UI Features
-- **📊 TanStack Table** - Headless UI for building tables and datagrids
-- **🖱️ DND Kit** - Modern drag and drop toolkit for React
-- **📊 Recharts** - Redefined chart library built with React and D3
-- **🖼️ Sharp** - High performance image processing
+## 🚀 Key Features
 
-### 🌍 Internationalization & Utilities
-- **🌍 Next Intl** - Internationalization library for Next.js
-- **📅 Date-fns** - Modern JavaScript date utility library
-- **🪝 ReactUse** - Collection of essential React hooks for modern development
+### 🤖 AI Detection Agents
+- **ValuationAgent** - Market price analysis and valuation discrepancies
+- **DocumentAgent** - Document authenticity verification and OCR processing
+- **GraphAgent** - Network relationship analysis and pattern detection
+- **ImageAgent** - Container image analysis and weight verification
+- **RouteAgent** - AIS tracking and route validation
+- **HSCheckAgent** - HS code classification and compliance checking
+- **InsiderAgent** - Insider threat detection and behavioral analysis
+- **SanctionsAgent** - Sanctions screening and watchlist matching
 
-## 🎯 Why This Scaffold?
+### 📊 Real-time Monitoring
+- **Live Agent Status** - Real-time health monitoring of all AI agents
+- **Performance Metrics** - CPU, memory usage, and response time tracking
+- **Activity Feed** - Animated notifications system with color-coded severity
+- **System Statistics** - Processing rates and success metrics
 
-- **🏎️ Fast Development** - Pre-configured tooling and best practices
-- **🎨 Beautiful UI** - Complete shadcn/ui component library with advanced interactions
-- **🔒 Type Safety** - Full TypeScript configuration with Zod validation
-- **📱 Responsive** - Mobile-first design principles with smooth animations
+### 🎯 Risk Management
+- **Risk Scoring** - Comprehensive risk assessment with visual breakdown
+- **Verdict System** - RELEASE, INSPECT, BLOCKED, FROZEN classifications
+- **Evidence Management** - Document storage and audit trail
+- **Decision Override** - Human review and approval workflows
+
+### 📈 Analytics & Reporting
+- **Performance Dashboard** - Real-time analytics and trend analysis
+- **Shipment Tracking** - Complete lifecycle monitoring
+- **Alert Management** - Priority-based alert system
+- **Audit Trail** - Comprehensive logging and compliance reporting
+
+## 🎯 Why Project Ananse?
+
+- **🛡️ Enhanced Security** - Multi-layered AI-powered risk detection
+- **⚡ Real-time Processing** - Live monitoring and instant alerts
+- **🎨 Modern Interface** - Intuitive command center experience
+- **🔒 Type Safety** - Full TypeScript configuration with robust validation
+- **📱 Responsive Design** - Mobile-first design with smooth animations
 - **🗄️ Database Ready** - Prisma ORM configured for rapid backend development
 - **🔐 Auth Included** - NextAuth.js for secure authentication flows
-- **📊 Data Visualization** - Charts, tables, and drag-and-drop functionality
-- **🌍 i18n Ready** - Multi-language support with Next Intl
+- **🤖 AI-Powered** - Intelligent decision support and automation
 - **🚀 Production Ready** - Optimized build and deployment settings
-- **🤖 AI-Friendly** - Structured codebase perfect for AI assistance
 
 ## 🚀 Quick Start
 
@@ -70,11 +89,11 @@ npm run build
 npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) to see your application running.
+Open [http://localhost:3000](http://localhost:3000) to access the Project Ananse command center.
 
 ## 🤖 Powered by Z.ai
 
-This scaffold is optimized for use with [Z.ai](https://chat.z.ai) - your AI assistant for:
+This application is optimized for use with [Z.ai](https://chat.z.ai) - your AI assistant for:
 
 - **💻 Code Generation** - Generate components, pages, and features instantly
 - **🎨 UI Development** - Create beautiful interfaces with AI assistance  
@@ -82,60 +101,77 @@ This scaffold is optimized for use with [Z.ai](https://chat.z.ai) - your AI assi
 - **📝 Documentation** - Auto-generate comprehensive documentation
 - **🚀 Optimization** - Performance improvements and best practices
 
-Ready to build something amazing? Start chatting with Z.ai at [chat.z.ai](https://chat.z.ai) and experience the future of AI-powered development!
-
 ## 📁 Project Structure
 
 ```
 src/
 ├── app/                 # Next.js App Router pages
+│   ├── page.tsx        # Main dashboard
+│   ├── layout.tsx      # Root layout with sidebar
+│   └── globals.css     # Global styles
 ├── components/          # Reusable React components
-│   └── ui/             # shadcn/ui components
+│   ├── ui/             # shadcn/ui components
+│   ├── sidebar-navigation.tsx
+│   ├── animated-notifications.tsx
+│   ├── agent-activity-monitor.tsx
+│   ├── risk-score-visualization.tsx
+│   ├── evidence-management.tsx
+│   ├── decision-management.tsx
+│   ├── analytics-dashboard.tsx
+│   └── notification-system.tsx
 ├── hooks/              # Custom React hooks
-└── lib/                # Utility functions and configurations
+├── lib/                # Utility functions and configurations
+└── prisma/             # Database schema and migrations
 ```
 
 ## 🎨 Available Features & Components
 
-This scaffold includes a comprehensive set of modern web development tools:
+### 🤖 AI Agent System
+- **8 Specialized Agents** - Each focused on specific risk detection areas
+- **Real-time Health Monitoring** - Live status and performance metrics
+- **Interactive Agent Cards** - Detailed views with resource usage
+- **Agent Control Panel** - Start/stop and configuration management
 
-### 🧩 UI Components (shadcn/ui)
-- **Layout**: Card, Separator, Aspect Ratio, Resizable Panels
-- **Forms**: Input, Textarea, Select, Checkbox, Radio Group, Switch
-- **Feedback**: Alert, Toast (Sonner), Progress, Skeleton
-- **Navigation**: Breadcrumb, Menubar, Navigation Menu, Pagination
-- **Overlay**: Dialog, Sheet, Popover, Tooltip, Hover Card
-- **Data Display**: Badge, Avatar, Calendar
-
-### 📊 Advanced Data Features
-- **Tables**: Powerful data tables with sorting, filtering, pagination (TanStack Table)
-- **Charts**: Beautiful visualizations with Recharts
-- **Forms**: Type-safe forms with React Hook Form + Zod validation
+### 📊 Real-time Dashboard
+- **Live Statistics** - Processing rates, success metrics, revenue protection
+- **Risk Visualization** - Comprehensive risk scoring with module breakdown
+- **Shipment Monitoring** - Active shipment tracking with verdict system
+- **Alert System** - Color-coded notifications with severity levels
 
 ### 🎨 Interactive Features
-- **Animations**: Smooth micro-interactions with Framer Motion
-- **Drag & Drop**: Modern drag-and-drop functionality with DND Kit
-- **Theme Switching**: Built-in dark/light mode support
+- **Animated Notifications** - Real-time activity feed with auto-scroll
+- **Responsive Sidebar** - Collapsible navigation with system stats
+- **Interactive Cards** - Hover effects and detailed information panels
+- **Smooth Transitions** - Micro-interactions and state changes
 
 ### 🔐 Backend Integration
-- **Authentication**: Ready-to-use auth flows with NextAuth.js
-- **Database**: Type-safe database operations with Prisma
-- **API Client**: HTTP requests with Axios + TanStack Query
-- **State Management**: Simple and scalable with Zustand
+- **Socket.IO Integration** - Real-time bidirectional communication
+- **Database Ready** - Prisma ORM for data persistence
+- **API Architecture** - RESTful endpoints for all operations
+- **Type Safety** - End-to-end TypeScript with Zod validation
 
-### 🌍 Production Features
-- **Internationalization**: Multi-language support with Next Intl
-- **Image Optimization**: Automatic image processing with Sharp
-- **Type Safety**: End-to-end TypeScript with Zod validation
-- **Essential Hooks**: 100+ useful React hooks with ReactUse for common patterns
+## 🛠️ Development Notes
+
+### Hydration Error Resolution
+This application has been optimized to prevent hydration errors by:
+- Using consistent static timestamps for server-side rendering
+- Implementing deterministic patterns for real-time updates
+- Adding proper null checks and fallbacks
+- Ensuring server-client rendering consistency
+
+### Performance Optimizations
+- Efficient state management with minimal re-renders
+- Optimized real-time updates with controlled intervals
+- Responsive design with mobile-first approach
+- Component lazy loading where appropriate
 
 ## 🤝 Get Started with Z.ai
 
-1. **Clone this scaffold** to jumpstart your project
+1. **Clone this repository** to start your customs protection system
 2. **Visit [chat.z.ai](https://chat.z.ai)** to access your AI coding assistant
 3. **Start building** with intelligent code generation and assistance
 4. **Deploy with confidence** using the production-ready setup
 
 ---
 
-Built with ❤️ for the developer community. Supercharged by [Z.ai](https://chat.z.ai) 🚀
+Built with ❤️ for customs and border protection. Supercharged by [Z.ai](https://chat.z.ai) 🚀
