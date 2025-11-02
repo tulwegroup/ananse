@@ -378,3 +378,503 @@ enum AlertStatus {
   RESOLVED
   DISMISSED
 }
+
+// ============================================================================
+// FRIS (Fraud & Revenue Intelligence System) - Extended Schema
+// ============================================================================
+
+// UCMS Declaration (Form M, PAAR, SGD merged)
+model Declaration {
+  id                    String   @id @default(cuid())
+  declarationId         String   @unique // UCMS reference
+  ucmsRef               String?
+  arrivalPort           String
+  lodgementTs           DateTime
+  
+  // Consignee details
+  consigneeTin          String?
+  consigneeName         String?
+  consigneeAddr         String?
+  consigneePhones       Json?    // Array of phone numbers
+  consigneeEmails       Json?    // Array of emails
+  
+  // Declarant/Agent details
+  declarantLicenseId    String?
+  declarantName         String?
+  
+  // Voyage details
+  bl                    String?
+  vessel                String?
+  eta                   DateTime?
+  origin                String?
+  transshipmentPorts    Json?    // Array of port codes
+  
+  // Financial
+  totalDuty             Float    @default(0)
+  totalVat              Float    @default(0)
+  totalLevies           Float    @default(0)
+  totalAssessed         Float    @default(0)
+  
+  // Status & Channel
+  channel               String?  // GREEN, YELLOW, RED
+  status                DeclarationStatus @default(FILED)
+  
+  // Attachments
+  attachments           Json?    // Array of document URLs
+  
+  // Metadata
+  meta                  Json?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  
+  // Relations
+  items                 DeclarationItem[]
+  riskScores            RiskScore[]
+  frisActions           FrisAction[]
+  frisPayments          FrisPayment[]
+  frisCases             FrisCase[]
+  auditLogs             AuditLog[]
+  evidenceBundlesFris   EvidenceBundleFris[]
+  
+  @@index([declarationId])
+  @@index([arrivalPort, lodgementTs])
+  @@index([status])
+  @@map("declarations")
+}
+
+// Line items within a declaration
+model DeclarationItem {
+  id                String      @id @default(cuid())
+  declarationId     String
+  lineNo            Int
+  
+  // HS Classification
+  declaredHs        String
+  declaredDesc      String
+  
+  // Quantities
+  qty               Float
+  uom               String
+  grossWeightKg     Float?
+  netWeightKg       Float?
+  
+  // Valuation
+  invoiceValueUsd   Float
+  incoterm          String?     // CIF, FOB, CFR, EXW, DDP
+  countryOrigin     String?
+  
+  // Product details
+  brand             String?
+  model             String?
+  year              Int?
+  
+  // Metadata
+  meta              Json?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+  
+  // Relations
+  declaration       Declaration @relation(fields: [declarationId], references: [declarationId], onDelete: Cascade)
+  
+  @@index([declarationId])
+  @@index([declaredHs])
+  @@map("declaration_items")
+}
+
+// Risk scoring output from ML models
+model RiskScore {
+  id                    String      @id @default(cuid())
+  declarationId         String
+  ts                    DateTime    @default(now())
+  
+  // Score breakdown
+  overall               Float
+  undervaluation        Float
+  misclassification     Float
+  originFraud           Float
+  docForgery            Float
+  networkRisk           Float
+  paymentLeakage        Float
+  
+  // Explainability
+  reasonCodes           Json        // Array of reason strings
+  
+  // Decision
+  recommendedAction     FrisActionType
+  ttlMinutes            Int?
+  
+  // Policy version for auditability
+  policyVersion         String
+  
+  // Metadata
+  meta                  Json?
+  
+  // Relations
+  declaration           Declaration @relation(fields: [declarationId], references: [declarationId], onDelete: Cascade)
+  
+  @@index([declarationId, ts])
+  @@index([overall])
+  @@map("risk_scores")
+}
+
+// Actions taken (HOLD, STOP, ALLOW, ESCALATE)
+model FrisAction {
+  id                String         @id @default(cuid())
+  declarationId     String
+  ts                DateTime       @default(now())
+  
+  action            FrisActionType
+  reason            String?
+  actorId           String?
+  actorName         String?
+  policyVersion     String
+  ttlMinutes        Int?
+  
+  // Override tracking
+  isOverride        Boolean        @default(false)
+  overrideJustification String?
+  
+  // Metadata
+  meta              Json?
+  
+  // Relations
+  declaration       Declaration    @relation(fields: [declarationId], references: [declarationId], onDelete: Cascade)
+  
+  @@index([declarationId, ts])
+  @@index([action])
+  @@map("fris_actions")
+}
+
+// Payment reconciliation
+model FrisPayment {
+  id                String      @id @default(cuid())
+  declarationId     String
+  
+  // Amounts
+  assessed          Float
+  paid              Float
+  delta             Float       // paid - assessed
+  currency          String      @default("NGN")
+  
+  // FX tracking
+  fxRate            Float?
+  fxSource          String?     // CBN, Bank, etc.
+  
+  // Bank details
+  bankRef           String?
+  bankName          String?
+  
+  // Status
+  status            PaymentStatus @default(PENDING)
+  
+  // Timestamps
+  assessedAt        DateTime?
+  paidAt            DateTime?
+  reconciledAt      DateTime?
+  
+  // Metadata
+  meta              Json?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+  
+  // Relations
+  declaration       Declaration @relation(fields: [declarationId], references: [declarationId], onDelete: Cascade)
+  
+  @@index([declarationId])
+  @@index([status])
+  @@map("fris_payments")
+}
+
+// Post-Clearance Audit cases
+model FrisCase {
+  id                    String      @id @default(cuid())
+  caseId                String      @unique
+  declarationId         String?
+  
+  // Case details
+  type                  FrisCaseType
+  title                 String
+  description           String?
+  
+  // Recovery modeling
+  expectedRecovery      Float?
+  actualRecovery        Float?
+  
+  // Assignment
+  assignedTo            String?
+  assignedToName        String?
+  
+  // Status
+  status                FrisCaseStatus @default(OPEN)
+  outcome               FrisCaseOutcome?
+  
+  // Priority
+  priority              Urgency     @default(MEDIUM)
+  
+  // Timestamps
+  openedAt              DateTime    @default(now())
+  closedAt              DateTime?
+  dueDate               DateTime?
+  
+  // Evidence
+  evidenceId            String?
+  
+  // Metadata
+  meta                  Json?
+  createdAt             DateTime    @default(now())
+  updatedAt             DateTime    @updatedAt
+  
+  // Relations
+  declaration           Declaration? @relation(fields: [declarationId], references: [declarationId], onDelete: SetNull)
+  
+  @@index([caseId])
+  @@index([status])
+  @@index([expectedRecovery])
+  @@map("fris_cases")
+}
+
+// Immutable audit log
+model AuditLog {
+  id                String      @id @default(cuid())
+  eventId           String      @unique @default(cuid())
+  declarationId     String?
+  
+  // Event details
+  eventType         String
+  actor             String?
+  action            String
+  
+  // Payload
+  payload           Json
+  payloadHash       String      // SHA-256 hash for integrity
+  
+  // Timestamp
+  ts                DateTime    @default(now())
+  
+  // Metadata
+  meta              Json?
+  
+  // Relations
+  declaration       Declaration? @relation(fields: [declarationId], references: [declarationId], onDelete: SetNull)
+  
+  @@index([declarationId, ts])
+  @@index([eventType])
+  @@map("audit_logs")
+}
+
+// Dynamic price bands for valuation
+model PriceBand {
+  id                String      @id @default(cuid())
+  
+  // Band key
+  hs6               String
+  origin            String
+  incoterm          String
+  
+  // Statistical bands
+  p10               Float
+  p50               Float       // Median
+  p90               Float
+  
+  // Sample size
+  sampleCount       Int
+  
+  // Validity period
+  validFrom         DateTime
+  validTo           DateTime
+  
+  // Quality flags
+  qualityScore      Float?
+  
+  // Metadata
+  meta              Json?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+  
+  @@unique([hs6, origin, incoterm, validFrom])
+  @@index([hs6, origin, incoterm])
+  @@map("price_bands")
+}
+
+// Policy rules (versioned)
+model PolicyRule {
+  id                String      @id @default(cuid())
+  version           String      @unique
+  
+  // Rule definition (YAML or JSON)
+  rules             Json
+  
+  // Metadata
+  description       String?
+  isActive          Boolean     @default(false)
+  
+  // Approval tracking
+  approvedBy        String?
+  approvedAt        DateTime?
+  
+  // Hash for integrity
+  rulesHash         String
+  
+  // Timestamps
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+  
+  @@index([version])
+  @@index([isActive])
+  @@map("policy_rules")
+}
+
+// Evidence bundles for FRIS
+model EvidenceBundleFris {
+  id                String      @id @default(cuid())
+  declarationId     String
+  
+  // Evidence data
+  moduleResults     Json        // All module results
+  rawData           Json        // Raw input data
+  
+  // Integrity
+  hash              String      // Cryptographic hash
+  storageUrl        String?     // WORM storage location
+  
+  // Timestamps
+  createdAt         DateTime    @default(now())
+  
+  // Relations
+  declaration       Declaration @relation(fields: [declarationId], references: [declarationId], onDelete: Cascade)
+  
+  @@index([declarationId])
+  @@map("evidence_bundles_fris")
+}
+
+// Network entities for graph analysis
+model NetworkEntity {
+  id                String      @id @default(cuid())
+  
+  // Entity details
+  entityType        String      // PHONE, EMAIL, ADDRESS, TIN, AGENT, BANK_ACCOUNT
+  entityValue       String
+  
+  // Risk scoring
+  riskScore         Float       @default(0)
+  
+  // Flags
+  isWatchlisted     Boolean     @default(false)
+  isSanctioned      Boolean     @default(false)
+  
+  // Metadata
+  meta              Json?
+  firstSeen         DateTime    @default(now())
+  lastSeen          DateTime    @default(now())
+  
+  @@unique([entityType, entityValue])
+  @@index([entityType, entityValue])
+  @@index([riskScore])
+  @@map("network_entities")
+}
+
+// Network relationships for fraud ring detection
+model NetworkRelationship {
+  id                String      @id @default(cuid())
+  
+  // Relationship
+  fromEntityType    String
+  fromEntityValue   String
+  toEntityType      String
+  toEntityValue     String
+  
+  // Relationship type
+  relationshipType  String      // SHARED_PHONE, SHARED_EMAIL, SHARED_ADDRESS, etc.
+  
+  // Strength
+  strength          Float       @default(1.0)
+  occurrences       Int         @default(1)
+  
+  // Metadata
+  meta              Json?
+  firstSeen         DateTime    @default(now())
+  lastSeen          DateTime    @default(now())
+  
+  @@index([fromEntityType, fromEntityValue])
+  @@index([toEntityType, toEntityValue])
+  @@map("network_relationships")
+}
+
+// KPI snapshots for performance tracking
+model KpiSnapshot {
+  id                String      @id @default(cuid())
+  
+  // Period
+  period            String      // TODAY, MTD, YTD
+  periodStart       DateTime
+  periodEnd         DateTime
+  
+  // Money Saved metrics
+  moneySaved        Float
+  revenueUplift     Float
+  
+  // Performance metrics
+  totalDeclarations Int
+  holdsIssued       Int
+  stopsIssued       Int
+  hitRate           Float
+  falsePositiveRate Float
+  
+  // Recovery metrics
+  expectedRecovery  Float
+  actualRecovery    Float
+  
+  // Metadata
+  meta              Json?
+  createdAt         DateTime    @default(now())
+  
+  @@index([period, periodStart])
+  @@map("kpi_snapshots")
+}
+
+// Enums for FRIS
+enum DeclarationStatus {
+  FILED
+  SELECTED
+  HELD
+  STOPPED
+  RELEASED
+  AMENDED
+  CANCELLED
+}
+
+enum FrisActionType {
+  ALLOW
+  HOLD
+  STOP
+  ESCALATE
+}
+
+enum PaymentStatus {
+  PENDING
+  MATCH
+  SHORT
+  OVER
+  DELAYED
+}
+
+enum FrisCaseType {
+  PCA
+  INVESTIGATION
+  VALUATION_REVIEW
+  FRAUD_INVESTIGATION
+}
+
+enum FrisCaseStatus {
+  OPEN
+  IN_PROGRESS
+  CLOSED
+  ESCALATED
+}
+
+enum FrisCaseOutcome {
+  ADVERSE
+  CLEAN
+  SETTLED
+  APPEALED
+}
